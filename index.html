@@ -338,7 +338,7 @@ function sim(hours,autoEat,fast){const RT=fast?FAST:RATE;
     S.litterAcc+=h;if(S.litterAcc>=RT.litter){S.litterAcc-=RT.litter;if(fast){needPoop=true;pendPoop++}else if(S.litter<3)S.litter++}
     let d=-RT.mood;if(S.hunger<1)d-=3;if(S.water<=0)d-=2;if(S.litter>=2)d-=1.5;
     if(S.mood>MOOD_FLOOR)S.mood=Math.max(MOOD_FLOOR,S.mood+d*h)}}
-function catchUp(){const now=Date.now(),hrs=Math.max(0,(now-S.last)/3.6e6),l0=S.litter;if(hrs>0)sim(Math.min(hrs,24*60),true);const add=S.litter-l0;if(add>0){S.litter=l0;pendPoop+=add;needPoop=true;poopT=now-15000}S.last=now;return hrs}
+function catchUp(){const now=Date.now(),hrs=Math.max(0,(now-S.last)/3.6e6),l0=S.litter;if(hrs>0)sim(Math.min(hrs,24*60),true);const add=S.litter-l0;if(add>0){S.litter=l0;pendPoop+=add;needPoop=true;poopT=now-15000}S.litterAcc=0;S.last=now;return hrs}
 function addMood(v){S.mood=clamp(S.mood+v,0,100)}
 function waterLevel(){return S.water<=0?0:Math.min(3,Math.ceil(S.water-1e-6))}
 let listenUntil=0;const listen=()=>{listenUntil=performance.now()+1600};
@@ -504,7 +504,7 @@ function endAct(a){
   if(a==='poop'){cat.act='dig';cat.t=1.4;snd.scratch();return}
   if(a==='groom'&&S.fur.length<5){const gx=clamp(cat.x+(cat.dir>0?-14:14),FLOOR.x0+6,FLOOR.x1-6),gy=clamp(cat.y+3,FLOOR.y0+2,FLOOR.y1),o=bedObs(),gq=o&&pushOut(o,gx,gy,1);S.fur.push(Object.assign({x:gq?gq.x:gx,y:gq?gq.y:gy},((S.goldMiss||0)>=9||Math.random()<0.1)?(S.goldMiss=0,{gold:true}):(S.goldMiss=(S.goldMiss||0)+1,{})));saveLocal()}
   if(a==='furplay'){if(cat.fur)cat.fur.held=false;cat.fur=null;saveLocal()}
-  if(a==='dig'){hopTo(LITTER.x,LITTER.y,()=>{S.litter=Math.min(3,S.litter+Math.max(1,pendPoop));pendPoop=0;needPoop=false;saveLocal();setAct('idle',1.5);snd.meow('short')});return}
+  if(a==='dig'){hopTo(LITTER.x,LITTER.y,()=>{S.litter=Math.min(3,S.litter+Math.max(1,pendPoop));pendPoop=0;S.litterAcc=0;needPoop=false;saveLocal();setAct('idle',1.5);snd.meow('short')});return}
   if(a==='eat'){
     if(cat.treatEat){cat.treatEat=false;treat=null;addMood(15);S.hunger=Math.min(4,S.hunger+0.5);hearts(3);setTimeout(joy,200)}
     else if(S.food>0){S.food--;S.hunger=Math.min(4,S.hunger+EAT_GAIN);addMood(3);cat.ateMeal=true}
