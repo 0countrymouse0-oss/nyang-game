@@ -854,7 +854,17 @@ function drawCatSprite(){const PD=artSet(S.coat);if(catPre!==S.coat&&PD){catPre=
   /* sit on the middle of the shelf surface, not its front edge */
   const dy=cat.level>0&&(cat.act!=='jump'||(cat.jump&&(cat.jump.t<JP()||cat.jump.landed)))?2:0;
   const sy=cat.act==='sleep'?1+Math.sin(cat.anim*1.6)*0.025:1,w=c.img.naturalWidth*CAT_SC*c.sc,h=c.img.naturalHeight*CAT_SC*c.sc*sy,wig=(cat.act==='furplay'&&cat.fp&&(cat.fp.m==='wiggle'||cat.fp.m==='prep')&&!cat.fp.mv)||(cat.act==='mouse'&&cat.mp&&cat.mp.m==='wig')?Math.sin(cat.anim*22)*0.5:0;
-  g.save();g.translate(cat.x+wig,0);if(cat.dir<0)g.scale(-1,1);g.imageSmoothingEnabled=true;g.drawImage(c.img,-c.ax*CAT_SC*c.sc,cat.y-cat.z-(cat.dz||0)-h+0.4+dy+(c.oy||0)*CAT_SC*c.sc,w,h);g.imageSmoothingEnabled=false;g.restore();return true}
+  const sk=n==='sulk'&&cat.level===6&&newArt(S.coat)?sulkParts(c,S.coat):null;
+  g.save();g.translate(cat.x+wig,0);if(cat.dir<0)g.scale(-1,1);g.imageSmoothingEnabled=true;
+  if(sk){/* v72: window-sill back view - tail sways slowly (period 0.96s) */
+    const ox=-c.ax*CAT_SC*c.sc,oy=cat.y-cat.z-(cat.dz||0)-h+0.4+dy+(c.oy||0)*CAT_SC*c.sc,k=w/c.img.naturalWidth,SW=[0,5,10,5,0,-5,-10,-5],ang=SW[Math.floor(cat.anim/0.12)%8]*Math.PI/180;
+    g.drawImage(sk.body,ox,oy,w,h);g.save();g.translate(ox+80*k,oy+154*k);g.rotate(-ang);g.drawImage(sk.tail,-80*k,-154*k,w,h);g.restore()}
+  else g.drawImage(c.img,-c.ax*CAT_SC*c.sc,cat.y-cat.z-(cat.dz||0)-h+0.4+dy+(c.oy||0)*CAT_SC*c.sc,w,h);
+  g.imageSmoothingEnabled=false;g.restore();return true}
+const SULKP={};
+function sulkParts(c,coat){let r=SULKP[coat];if(r)return r;const im=c.img,W=im.naturalWidth,H=im.naturalHeight,mk=()=>{const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d');x.drawImage(im,0,0);return[q,x]};
+  const [b,bx]=mk(),[t,tx]=mk();bx.clearRect(84,122,W-84,H-122);tx.clearRect(0,0,W,122);tx.clearRect(0,122,84,H-122);return SULKP[coat]={body:b,tail:t}}
+
 function drawIgFront(){const c=catImg('igFront');if(!c)return;const w=19,h=w*c.img.naturalHeight/c.img.naturalWidth;oval(196.3+BDX,164.2,7,1,'rgba(0,0,0,.16)');g.imageSmoothingEnabled=true;g.drawImage(c.img,196.3+BDX-w/2,163.3-h,w,h);g.imageSmoothingEnabled=false}
 function drawCat(){{const gp=igPhase();if(gp==='in'||gp==='curl')return;if(gp==='enter'){drawIgIn();return}if(gp==='exit'){drawIgFront();return}}{const ph=igSleepPh();if(ph==='enter'){drawIgIn();return}if(ph){if(ph==='face'){const z=(cat.anim*12)%24;g.globalAlpha=1-z/24;g.fillStyle='#6b5a8a';g.font='bold 9px sans-serif';g.fillText('z',212+BDX,146-z);g.globalAlpha=1}return}if(cat.igX&&performance.now()/1000<cat.igX){drawIgFront();return}}
   if(!S.adopted)return;
